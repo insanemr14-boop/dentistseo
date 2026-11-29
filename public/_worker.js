@@ -11,6 +11,12 @@ import { connect } from 'cloudflare:sockets';
 
 const CRLF = '\r\n';
 
+// Anything that goes into an email header must be a single line. Form fields
+// are visitor-controlled; a CR or LF inside one would let a script add headers
+// or end the DATA block early and smuggle extra SMTP commands.
+const oneLine = (s) => String(s ?? '').replace(/[\r\n]+/g, ' ').trim();
+const EMAIL_RE = /^[^\s@<>"(),;:]+@[^\s@<>"(),;:]+\.[^\s@<>"(),;:]+$/;
+
 async function smtpSend(env, { subject, body, replyTo }) {
   const user = env.GMAIL_USER;
   const pass = (env.GMAIL_PASS || '').replace(/\s+/g, ''); // app passwords display with spaces
@@ -60,13 +66,14 @@ async function smtpSend(env, { subject, body, replyTo }) {
     const headers = [
       `From: DentalSEO Leads <${user}>`,
       `To: ${to}`,
-      replyTo ? `Reply-To: ${replyTo}` : null,
-      `Subject: ${subject}`,
+      replyTo && EMAIL_RE.test(oneLine(replyTo)) ? `Reply-To: ${oneLine(replyTo)}` : null,
+      `Subject: ${oneLine(subject).slice(0, 250)}`,
       'MIME-Version: 1.0',
       'Content-Type: text/plain; charset=utf-8',
     ].filter(Boolean).join(CRLF);
     // Normalise newlines and dot-stuff so a line that is just "." can't end DATA early.
-    const safe = body.replace(/\r?\n/g, CRLF).replace(/\r\n\./g, CRLF + '..');
+    // Bare CR and bare LF both count: normalise every line ending first.
+    const safe = body.replace(/\r\n|\r|\n/g, CRLF).replace(/^\./, '..').replace(/\r\n\./g, CRLF + '..');
     await cmd(`${headers}${CRLF}${CRLF}${safe}${CRLF}.`, ['250']);
     await cmd('QUIT', ['221']).catch(() => {});
   } finally {
@@ -131,6 +138,8 @@ export default {
           replyTo,
         });
       } catch (e) {
+        // Keep the lead recoverable from the Cloudflare logs if Gmail refuses it.
+        console.error('lead not sent', e.message, JSON.stringify(fields));
         return new Response(
           `Sorry, we couldn't send that right now. Please email info@riocloudsolutions.com.\n\n(${e.message})`,
           { status: 502, headers: { ...CORS, 'content-type': 'text/plain; charset=utf-8' } },
