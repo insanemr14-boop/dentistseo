@@ -2,7 +2,7 @@
 // - POST /api/lead  -> emails the contact-form submission to LEAD_TO via Gmail SMTP
 // - everything else -> served from the static assets (env.ASSETS)
 //
-// Secrets (set with `wrangler pages secret put` — never commit them):
+// Secrets (set with `wrangler pages secret put`: never commit them):
 //   GMAIL_USER  the Gmail address that authenticates to SMTP
 //   GMAIL_PASS  its 16-char app password (spaces are ignored)
 //   LEAD_TO     where leads are delivered (info@riocloudsolutions.com)
@@ -92,7 +92,7 @@ color:#fff;text-decoration:none;border-radius:6px;font-weight:600}</style></head
 
 // Public lead endpoint is shared by every RioCloud site, so it must answer
 // cross-origin. No credentials are used, so '*' is safe; the honeypot below
-// (not CORS) is what stops bots — CORS never stops a direct POST anyway.
+// (not CORS) is what stops bots: CORS never stops a direct POST anyway.
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -123,7 +123,7 @@ export default {
       let host = site; try { host = new URL(site).hostname; } catch {}
       // Forms send a `subject` describing the offer and the article that
       // produced the lead. Surfacing it in the mail subject is what makes the
-      // inbox scannable — otherwise every lead across four sites arrives as
+      // inbox scannable: otherwise every lead across four sites arrives as
       // the same line and you have to open each one to know what it is.
       const tag = pick('subject');
       const lines = Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join('\n');
@@ -133,7 +133,7 @@ export default {
         `${lines}${CRLF}`;
       try {
         await smtpSend(env, {
-          subject: `New lead — ${host}${name ? ' — ' + name : ''}${tag ? ' — ' + tag : ''}`,
+          subject: `New lead: ${host}${name ? ' - ' + name : ''}${tag ? ' - ' + tag : ''}`,
           body,
           replyTo,
         });

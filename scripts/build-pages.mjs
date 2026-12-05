@@ -30,7 +30,7 @@ const CONTACT_REWRITES = [
 ];
 
 // Keep the original site's wording and design exactly as-is. Only its addresses
-// and the domains it points at change — so it reads identically to the original
+// and the domains it points at change: so it reads identically to the original
 // but no visitor is ever routed back to the old owner (their live site or their
 // other agency domain). Footer "location" line shows international coverage; the
 // contact-page address is just the city.
@@ -100,7 +100,7 @@ for (const page of pages) {
              '<meta name="robots" content="index, follow$1"');
 
   // 3b. Emoji loader, RSS feed autodiscovery, and the Hostinger Reach
-  //     newsletter plugin all depend on WordPress endpoints — drop them.
+  //     newsletter plugin all depend on WordPress endpoints: drop them.
   html = html
     .replace(/<script[^>]*>[^<]*(?:_wpemojiSettings|"concatemoji")[\s\S]*?<\/script>\s*/g, '')
     .replace(/<link[^>]+rel=['"]dns-prefetch['"][^>]+s\.w\.org[^>]*>\s*/g, '')
